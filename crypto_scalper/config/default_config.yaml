@@ -1,0 +1,114 @@
+# Default Configuration for Crypto Scalper
+
+# Trading Parameters
+trading:
+  mode: demo  # demo or mainnet
+  symbol: BTCUSDT
+  leverage: 10
+  max_trades_per_day: 20
+  max_positions: 1
+
+# Timeframes
+timeframes:
+  entry: 1m
+  context: 3m
+
+# Indicator Settings
+indicators:
+  ema_fast: 9
+  ema_slow: 21
+  rsi_period: 7
+  rsi_oversold: 30
+  rsi_overbought: 70
+  atr_period: 14
+  atr_multiplier_sl: 1.5
+  atr_multiplier_tp: 2.0
+  volume_ma_period: 20
+  volume_multiplier: 1.5
+
+# Risk Management
+risk:
+  base_risk_percent: 1.0
+  max_daily_loss_percent: 3.0
+  volatility_regime:
+    low_threshold: 0.005   # 0.5%
+    high_threshold: 0.02   # 2.0%
+    low_factor: 1.2
+    normal_factor: 1.0
+    high_factor: 0.5
+  drawdown_throttle:
+    level_1: 0.05   # 5% DD
+    factor_1: 1.0
+    level_2: 0.10   # 10% DD
+    factor_2: 0.7
+    level_3: 0.15   # 15% DD
+    factor_3: 0.4
+    halt_level: 0.15
+  consecutive_loss:
+    loss_1_2_factor: 0.8
+    loss_3_4_factor: 0.5
+    loss_5_plus_factor: 0.0
+  setup_quality:
+    min_score: 0.5
+    max_score: 1.5
+
+# Entry Filters
+filters:
+  max_spread_percent: 0.05
+  min_volume_24h: 10000000  # $10M
+  max_api_latency_ms: 500
+  min_candles_required: 100
+
+# Exit Rules
+exit:
+  time_exit_minutes: 15
+  trailing_stop_after_1r: true
+  breakeven_stop: true
+
+# Kimi AI Gate
+kimi:
+  enabled: true
+  model: moonshotai/kimi-k2.6
+  base_url: https://integrate.api.nvidia.com/v1
+  timeout_seconds: 10
+  max_retries: 2
+  prompt_template: |
+    You are a crypto trading regime classifier. Analyze the following market data and classify the regime as LONG, SHORT, or NO_TRADE.
+    
+    Market Summary:
+    - Symbol: {symbol}
+    - Current Price: {price}
+    - Trend (3m): EMA9={ema9_3m}, EMA21={ema21_3m}
+    - Momentum (1m): RSI={rsi}
+    - Volatility: ATR={atr} ({atr_percent}%)
+    - Volume: Current={volume}, Average={avg_volume}
+    - Recent Performance: {recent_pnl}
+    
+    Consider:
+    1. Is the trend clearly directional or choppy?
+    2. Is volatility normal or extreme?
+    3. Is volume confirming price action?
+    
+    Respond with ONLY one word: LONG, SHORT, or NO_TRADE.
+
+# WEEX API
+weex:
+  demo_base_url: https://capi-v3.sim.weex.com
+  mainnet_base_url: https://capi-v3.weex.com
+  timeout_seconds: 10
+  max_retries: 3
+  retry_delay_ms: 100
+
+# Logging
+logging:
+  level: INFO
+  file: logs/trading.log
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  trade_journal_file: logs/trade_journal.csv
+
+# Backtesting
+backtest:
+  initial_capital: 10000
+  fee_percent: 0.05  # Taker fee
+  slippage_percent: 0.02
+  default_days: 30
